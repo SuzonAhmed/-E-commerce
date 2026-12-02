@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATELIER KOVA — Architectural Objects &amp; Homewares</title>
+
+  <!-- Google Fonts: Space Grotesk, Instrument Serif, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F8F7F4',
+            obsidian: '#121212',
+            bronze: '#8E6E53',
+            stoneSurface: '#EFECE6',
+            darkSurface: '#1A1918',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #F8F7F4;
+      --bg-secondary: #EFECE6;
+      --text-primary: #121212;
+      --text-muted: #5F5D58;
+      --border-color: #DFDCD4;
+      --accent: #8E6E53;
+    }
+
+    html.dark {
+      --bg-primary: #121212;
+      --bg-secondary: #1A1918;
+      --text-primary: #F4F2ED;
+      --text-muted: #9C9991;
+      --border-color: #2A2826;
+      --accent: #B38E6E;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow-x: hidden;
+    }
+
+    /* Tactile Paper Grain Overlay */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    html.dark .grain-overlay {
+      opacity: 0.048;
+    }
+
+    .border-hairline {
+      border-color: var(--border-color);
+    }
+
+    .bg-surface {
+      background-color: var(--bg-secondary);
+    }
+
+    /* Magnetic Custom Pointer on Fine Pointer Devices */
+    @media (hover: hover) and (pointer: fine) {
+      #cursor-dot, #cursor-ring {
+        display: block;
+      }
+    }
+
+    #cursor-dot {
+      display: none;
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background-color: var(--accent);
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+    }
+
+    #cursor-ring {
+      display: none;
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--text-primary);
+      opacity: 0.35;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s, opacity 0.2s;
+    }
+
+    body.cursor-hover #cursor-ring {
+      width: 52px;
+      height: 52px;
+      border-color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#8E6E53] selection:text-white">
+
+  <!-- Tactile Paper Grain -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Magnetic Custom Cursor -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[120] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP EDITORIAL ANNOUNCEMENT & NAVIGATION                               -->
+  <!-- ===================================================================== -->
+  <div class="border-b border-hairline bg-surface py-2 px-4 text-center font-mono text-[11px] tracking-wider uppercase">
+    Complimentary White-Glove Crating &amp; Insured Global Shipping on Orders Over <span class="text-[#8E6E53] font-semibold">$450</span>
+  </div>
+
+  <header class="sticky top-0 inset-x-0 z-50 border-b border-hairline backdrop-blur-md bg-[#F8F7F4]/85 dark:bg-[#121212]/85 transition-colors">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <!-- Brand Wordmark -->
+      <a href="#" class="flex items-center gap-3 group interactive">
+        <span class="w-8 h-8 rounded-full border border-hairline flex items-center justify-center font-mono text-xs font-semibold group-hover:bg-[#8E6E53] group-hover:text-white group-hover:border-[#8E6E53] transition-colors">
+          AK
+        </span>
+        <div class="flex flex-col">
+          <span class="text-base font-bold tracking-[0.14em] uppercase leading-none">ATELIER KOVA</span>
+          <span class="font-mono text-[10px] uppercase tracking-widest opacity-60 mt-0.5">Zurich &bull; Kyoto &bull; Objects</span>
+        </div>
+      </a>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm">
+        <a href="#catalog" class="hover:text-[#8E6E53] transition-colors interactive">Curated Catalog</a>
+        <a href="#provenance" class="hover:text-[#8E6E53] transition-colors interactive">Material Provenance</a>
+        <button onclick="openTrackOrderModal()" class="hover:text-[#8E6E53] transition-colors interactive">Track Order</button>
+      </nav>
+
+      <!-- Right Controls: Theme Toggle & Bag Trigger -->
+      <div class="flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" aria-label="Toggle color theme" class="w-9 h-9 rounded-full border border-hairline flex items-center justify-center hover:border-[#8E6E53] transition-colors interactive">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- Shopping Bag Button -->
+        <button onclick="openBagDrawer()" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212] hover:bg-[#8E6E53] dark:hover:bg-[#8E6E53] dark:hover:text-white text-xs font-mono uppercase tracking-wider transition-colors interactive">
+          <span>Bag</span>
+          <span id="bag-count-badge" class="px-1.5 py-0.5 rounded-full bg-[#8E6E53] text-white text-[10px]">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- 1. HERO LOOKBOOK SHOWCASE                                           -->
+    <!-- =================================================================== -->
+    <section class="border-b border-hairline">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 sm:py-24">
+        <!-- Live Stock & Edition Ticker -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-hairline reveal">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-hairline bg-surface text-xs font-mono">
+            <span class="w-2 h-2 rounded-full bg-[#8E6E53] animate-pulse"></span>
+            <span id="live-stock-ticker">EDITION 04/2026 — 8 ARCHITECTURAL OBJECTS IN STOCK</span>
+          </div>
+          <div id="db-connection-pill" class="font-mono text-xs opacity-65">
+            SYNCING ATELIER INVENTORY...
+          </div>
+        </div>
+
+        <!-- Asymmetric Editorial Hero Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-10 sm:pt-14 items-center">
+          <div class="lg:col-span-7 space-y-7 reveal">
+            <div class="font-mono text-xs uppercase tracking-[0.2em] text-[#8E6E53]">
+              Permanent Collection &bull; Numbered Editions
+            </div>
+            <h1 class="text-4xl sm:text-6xl lg:text-[4.4rem] font-semibold tracking-[-0.035em] leading-[1.03]">
+              Tactile forms cast in <span class="font-serif italic font-normal text-[#8E6E53]">raw bronze, stone,</span> and architectural light.
+            </h1>
+            <p class="text-base sm:text-lg opacity-80 leading-relaxed max-w-xl">
+              ATELIER KOVA collaborates with independent foundries and master ceramicists to produce small-batch domestic architecture—crafted to acquire patina across decades, never discarded.
+            </p>
+
+            <!-- Quick-Jump Curated Collections -->
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#catalog" onclick="setCategoryFilter('All')" class="px-6 py-3.5 rounded-full bg-[#8E6E53] text-white text-sm font-medium hover:bg-[#785b43] transition-colors interactive">
+                Explore Full Edition &rarr;
+              </a>
+              <a href="#catalog" onclick="setCategoryFilter('Lighting')" class="px-4 py-3 rounded-full border border-hairline text-xs font-mono uppercase hover:border-[#8E6E53] transition-colors interactive">
+                01. Lighting
+              </a>
+              <a href="#catalog" onclick="setCategoryFilter('Ceramics')" class="px-4 py-3 rounded-full border border-hairline text-xs font-mono uppercase hover:border-[#8E6E53] transition-colors interactive">
+                02. Ceramics
+              </a>
+              <a href="#catalog" onclick="setCategoryFilter('Furniture')" class="px-4 py-3 rounded-full border border-hairline text-xs font-mono uppercase hover:border-[#8E6E53] transition-colors interactive">
+                03. Furniture
+              </a>
+            </div>
+          </div>
+
+          <!-- Featured Architectural Object Card -->
+          <div class="lg:col-span-5 reveal">
+            <div onclick="openQuickView('kova-1')" class="cursor-pointer group rounded-2xl border border-hairline bg-surface p-6 sm:p-8 hover:border-[#8E6E53] transition-all interactive">
+              <div class="flex items-center justify-between font-mono text-xs opacity-65 pb-4 border-b border-hairline">
+                <span>FEATURED OBJECT // NO. 01</span>
+                <span>EDITION OF 50</span>
+              </div>
+
+              <!-- Bespoke Architectural SVG Sculpture Visual -->
+              <div class="my-6 h-64 rounded-xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] relative overflow-hidden flex items-center justify-center p-6">
+                <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#8E6E53 1px, transparent 1px); background-size: 16px 16px;"></div>
+                <!-- Minimalist Lamp Silhouette SVG -->
+                <svg class="w-44 h-44 relative z-10 transition-transform duration-700 group-hover:scale-105" viewBox="0 0 200 200" fill="none">
+                  <ellipse cx="100" cy="68" rx="64" ry="20" stroke="#8E6E53" stroke-width="2" fill="#8E6E53" fill-opacity="0.14"/>
+                  <path d="M36 68 C36 42, 164 42, 164 68" stroke="#8E6E53" stroke-width="2"/>
+                  <rect x="96" y="68" width="8" height="92" fill="#8E6E53" fill-opacity="0.8"/>
+                  <ellipse cx="100" cy="162" rx="34" ry="8" fill="#8E6E53"/>
+                  <circle cx="100" cy="82" r="28" fill="#8E6E53" fill-opacity="0.08"/>
+                </svg>
+                <span class="absolute bottom-3 left-3 font-mono text-[10px] uppercase tracking-widest opacity-60">SOLIS CANTILEVER LAMP</span>
+                <span class="absolute bottom-3 right-3 font-mono text-xs font-semibold text-[#8E6E53]">$680</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-xl font-semibold group-hover:text-[#8E6E53] transition-colors">Solis Cast Bronze Lamp</h2>
+                  <p class="font-mono text-xs opacity-65 mt-0.5">2700K Warm Dim &bull; Sand-Cast Brass &amp; Travertine</p>
+                </div>
+                <span class="px-3.5 py-2 rounded-full border border-hairline font-mono text-xs group-hover:bg-[#8E6E53] group-hover:text-white group-hover:border-[#8E6E53] transition-colors">
+                  Inspect &rarr;
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. CURATED CATALOG (FILTER, SORT, SEARCH, HOVER SECONDARY VIEW)     -->
+    <!-- =================================================================== -->
+    <section id="catalog" class="border-b border-hairline py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-hairline reveal">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-[#8E6E53]">01 / Curated Archive</span>
+            <h2 class="text-3xl sm:text-5xl font-semibold tracking-tight mt-2">
+              Objects &amp; <span class="font-serif italic font-normal">Editions</span>
+            </h2>
+          </div>
+
+          <!-- Search & Sort Controls -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative">
+              <input id="catalog-search" type="text" placeholder="Search material, object..."
+                class="w-full sm:w-60 pl-9 pr-4 py-2.5 rounded-full border border-hairline bg-surface text-xs font-mono focus:outline-none focus:border-[#8E6E53]" />
+              <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+              </svg>
+            </div>
+
+            <select id="catalog-sort" class="px-4 py-2.5 rounded-full border border-hairline bg-surface text-xs font-mono focus:outline-none focus:border-[#8E6E53] interactive">
+              <option value="featured">Sort: Featured Order</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-4 py-6 border-b border-hairline reveal">
+          <div id="category-filters" class="flex flex-wrap gap-2">
+            <button data-cat="All" class="cat-btn active px-4 py-2 rounded-full text-xs font-mono border border-hairline bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212] transition-all interactive">
+              All Objects
+            </button>
+            <button data-cat="Lighting" class="cat-btn px-4 py-2 rounded-full text-xs font-mono border border-hairline hover:border-[#8E6E53] transition-all interactive">
+              Lighting
+            </button>
+            <button data-cat="Ceramics" class="cat-btn px-4 py-2 rounded-full text-xs font-mono border border-hairline hover:border-[#8E6E53] transition-all interactive">
+              Ceramics
+            </button>
+            <button data-cat="Furniture" class="cat-btn px-4 py-2 rounded-full text-xs font-mono border border-hairline hover:border-[#8E6E53] transition-all interactive">
+              Furniture
+            </button>
+            <button data-cat="Objects" class="cat-btn px-4 py-2 rounded-full text-xs font-mono border border-hairline hover:border-[#8E6E53] transition-all interactive">
+              Objects
+            </button>
+          </div>
+
+          <div class="font-mono text-xs opacity-65">
+            Showing <span id="visible-product-count">0</span> numbered editions
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. MATERIAL PROVENANCE & ARCHITECTURAL CRAFT SECTION                -->
+    <!-- =================================================================== -->
+    <section id="provenance" class="py-20 sm:py-28 bg-surface">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start reveal">
+          <div class="lg:col-span-5 space-y-5">
+            <span class="font-mono text-xs uppercase tracking-widest text-[#8E6E53]">02 / Material Provenance</span>
+            <h2 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
+              Honest materials that <span class="font-serif italic font-normal">record time</span> rather than decay.
+            </h2>
+            <p class="text-sm sm:text-base opacity-80 leading-relaxed">
+              Every piece shipped from Atelier Kova includes a stamped brass provenance plate and signed certificate detailing the quarry, kiln, or foundry of origin.
+            </p>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] space-y-3">
+              <div class="font-mono text-xs text-[#8E6E53]">01 // FOUNDRY</div>
+              <h3 class="font-semibold text-lg">Unlacquered Bronze</h3>
+              <p class="text-xs opacity-75 leading-relaxed">Sand-cast in small batches in Northern Italy. Left raw to develop an organic, warm oxidation unique to its environment.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] space-y-3">
+              <div class="font-mono text-xs text-[#8E6E53]">02 // KILN</div>
+              <h3 class="font-semibold text-lg">Shigaraki Stoneware</h3>
+              <p class="text-xs opacity-75 leading-relaxed">Wood-fired for 72 hours using iron-rich clay, yielding natural ash glazes where no two vessels share identical texture.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] space-y-3">
+              <div class="font-mono text-xs text-[#8E6E53]">03 // QUARRY</div>
+              <h3 class="font-semibold text-lg">Honed Roman Travertine</h3>
+              <p class="text-xs opacity-75 leading-relaxed">Vein-cut blocks sealed solely with natural beeswax to preserve the tactile porosity and warmth of raw limestone.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER WITH TRACK ORDER & STUDIO INVENTORY ADMIN TRIGGER              -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-hairline py-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="space-y-1">
+        <div class="font-bold text-sm tracking-[0.12em] uppercase">ATELIER KOVA</div>
+        <div class="font-mono text-xs opacity-60">&copy; 2026 Architectural Objects &amp; Domestic Editions.</div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+        <button onclick="openTrackOrderModal()" class="px-3.5 py-1.5 rounded-full border border-hairline hover:border-[#8E6E53] hover:text-[#8E6E53] transition-colors interactive">
+          Track Client Order
+        </button>
+
+        <!-- Studio Inventory Manager Trigger (Passcode: 1234) -->
+        <button onclick="openStudioModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-hairline hover:border-[#8E6E53] hover:text-[#8E6E53] transition-colors interactive">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Studio Inventory</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- PRODUCT QUICK-VIEW MODAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="quick-view-modal" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-4 sm:p-6">
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" onclick="closeQuickView()"></div>
+    <div class="relative max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F7F4] dark:bg-[#121212] border border-hairline p-6 sm:p-10 shadow-2xl">
+      <div class="flex items-center justify-between pb-5 border-b border-hairline">
+        <span id="qv-edition" class="font-mono text-xs uppercase tracking-widest text-[#8E6E53]">EDITION NO.</span>
+        <button onclick="closeQuickView()" class="px-3.5 py-1.5 rounded-full border border-hairline text-xs font-mono hover:border-[#8E6E53] interactive">
+          Close [ESC]
+        </button>
+      </div>
+      <div id="qv-body" class="pt-6">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER SHOPPING BAG & CHECKOUT DRAWER                             -->
+  <!-- ===================================================================== -->
+  <div id="bag-drawer" class="fixed inset-0 z-[95] hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeBagDrawer()"></div>
+    <div class="absolute inset-y-0 right-0 max-w-lg w-full bg-[#F8F7F4] dark:bg-[#121212] border-l border-hairline flex flex-col shadow-2xl">
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-lg tracking-tight" id="bag-drawer-title">Acquisition Bag</h3>
+          <p class="font-mono text-[11px] opacity-65" id="bag-drawer-subtitle">Numbered objects reserved for 30 minutes</p>
+        </div>
+        <button onclick="closeBagDrawer()" class="px-3.5 py-1.5 rounded-full border border-hairline text-xs font-mono hover:border-[#8E6E53] interactive">
+          Close
+        </button>
+      </div>
+
+      <!-- Complimentary Shipping Progress Bar -->
+      <div class="px-6 py-3.5 bg-surface border-b border-hairline space-y-2">
+        <div class="flex items-center justify-between font-mono text-[11px]">
+          <span id="shipping-progress-text">Add $450 for complimentary white-glove shipping</span>
+          <span id="shipping-progress-pct">0%</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+          <div id="shipping-progress-bar" class="h-full bg-[#8E6E53] transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Drawer Body (Switches between Bag Items, Checkout Form, and Order Receipt) -->
+      <div class="flex-1 overflow-y-auto p-6">
+        <!-- VIEW 1: BAG ITEMS LIST -->
+        <div id="bag-items-view" class="space-y-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- VIEW 2: CHECKOUT FORM -->
+        <form id="checkout-form" class="hidden space-y-5">
+          <button type="button" onclick="showBagView()" class="font-mono text-xs text-[#8E6E53] hover:underline">
+            &larr; Return to Bag
+          </button>
+
+          <div class="space-y-3">
+            <div class="font-mono text-xs uppercase tracking-wider opacity-70">01. Client &amp; Delivery Coordinates</div>
+            <input id="chk-name" type="text" required placeholder="Full Name *"
+              class="w-full px-4 py-3 rounded-xl border border-hairline bg-surface text-sm focus:outline-none focus:border-[#8E6E53]" />
+            <input id="chk-email" type="email" required placeholder="Email Address for Provenance Certificate *"
+              class="w-full px-4 py-3 rounded-xl border border-hairline bg-surface text-sm focus:outline-none focus:border-[#8E6E53]" />
+            <input id="chk-address" type="text" required placeholder="Street Address, Suite / Floor *"
+              class="w-full px-4 py-3 rounded-xl border border-hairline bg-surface text-sm focus:outline-none focus:border-[#8E6E53]" />
+            <div class="grid grid-cols-2 gap-3">
+              <input id="chk-city" type="text" required placeholder="City & Postal Code *"
+                class="w-full px-4 py-3 rounded-xl border border-hairline bg-surface text-sm focus:outline-none focus:border-[#8E6E53]" />
+              <input id="chk-country" type="text" required placeholder="Country *"
+                class="w-full px-4 py-3 rounded-xl border border-hairline bg-surface text-sm focus:outline-none focus:border-[#8E6E53]" />
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="font-mono text-xs uppercase tracking-wider opacity-70">02. Settlement Method</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer p-3 rounded-xl border border-[#8E6E53] bg-[#8E6E53]/10 flex items-center gap-2 text-xs font-mono">
+                <input type="radio" name="payment-method" value="Card / Apple Pay" checked class="accent-[#8E6E53]" />
+                <span>Card / Apple Pay</span>
+              </label>
+              <label class="cursor-pointer p-3 rounded-xl border border-hairline flex items-center gap-2 text-xs font-mono">
+                <input type="radio" name="payment-method" value="Wire / Bank Transfer" class="accent-[#8E6E53]" />
+                <span>Wire Transfer</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" id="place-order-btn" class="w-full py-3.5 rounded-full bg-[#8E6E53] text-white text-sm font-medium hover:bg-[#785b43] transition-colors">
+            Confirm Acquisition &amp; Dispatch Order &rarr;
+          </button>
+        </form>
+
+        <!-- VIEW 3: ORDER CONFIRMATION RECEIPT -->
+        <div id="order-receipt-view" class="hidden space-y-5 p-6 rounded-2xl border border-[#8E6E53]/40 bg-surface">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#8E6E53]/15 text-[#8E6E53] font-mono text-xs">
+            ACQUISITION CONFIRMED
+          </div>
+          <h4 class="text-2xl font-semibold">Thank you for your commission.</h4>
+          <p class="text-sm opacity-80 leading-relaxed">
+            Your order has been recorded in the Atelier Kova fulfillment ledger. Use your Order Reference ID below to track crating and dispatch status at any time.
+          </p>
+          <div class="p-4 rounded-xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] space-y-2 font-mono text-xs">
+            <div class="flex justify-between">
+              <span class="opacity-60">ORDER REFERENCE:</span>
+              <span id="receipt-order-id" class="font-bold text-[#8E6E53]">#KOVA-0000</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="opacity-60">STATUS:</span>
+              <span>Processing at Atelier</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="opacity-60">TOTAL SETTLED:</span>
+              <span id="receipt-order-total">$0</span>
+            </div>
+          </div>
+          <button onclick="resetAfterOrder()" class="w-full py-3 rounded-full border border-hairline text-xs font-mono uppercase hover:border-[#8E6E53] transition-colors">
+            Continue Exploring Archive
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Footer (Subtotal & Proceed to Checkout) -->
+      <div id="bag-footer" class="p-6 border-t border-hairline bg-surface space-y-4">
+        <div class="space-y-1.5 text-sm">
+          <div class="flex justify-between opacity-75 font-mono text-xs">
+            <span>Insured Crating &amp; Freight</span>
+            <span id="bag-shipping-cost">$45</span>
+          </div>
+          <div class="flex justify-between font-semibold text-base pt-1 border-t border-hairline">
+            <span>Subtotal</span>
+            <span id="bag-subtotal">$0</span>
+          </div>
+        </div>
+        <button id="proceed-checkout-btn" onclick="showCheckoutView()" class="w-full py-3.5 rounded-full bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212] hover:bg-[#8E6E53] dark:hover:bg-[#8E6E53] dark:hover:text-white text-sm font-medium transition-colors">
+          Proceed to Checkout &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CLIENT ORDER LOOKUP MODAL                                             -->
+  <!-- ===================================================================== -->
+  <div id="track-order-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 sm:p-6">
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm" onclick="closeTrackOrderModal()"></div>
+    <div class="relative max-w-xl w-full rounded-2xl bg-[#F8F7F4] dark:bg-[#121212] border border-hairline p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-hairline">
+        <h3 class="font-semibold text-lg">Client Order Ledger Lookup</h3>
+        <button onclick="closeTrackOrderModal()" class="px-3 py-1 rounded-full border border-hairline text-xs font-mono">Close</button>
+      </div>
+      <p class="text-xs opacity-75">Enter your Order Reference ID (e.g. KOVA-4821) or email address to check live crating and dispatch status.</p>
+      <form id="track-order-form" class="flex gap-2">
+        <input id="track-query-input" type="text" required placeholder="Order ID or Email..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-hairline bg-surface text-sm font-mono focus:outline-none focus:border-[#8E6E53]" />
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#8E6E53] text-white text-xs font-mono uppercase">Locate</button>
+      </form>
+      <div id="track-order-results" class="space-y-3 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STUDIO INVENTORY & ORDER MANAGER MODAL (PASSCODE: 1234)               -->
+  <!-- ===================================================================== -->
+  <div id="studio-modal" class="fixed inset-0 z-[105] hidden flex items-center justify-center p-4 sm:p-6">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeStudioModal()"></div>
+    <div class="relative max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-2xl bg-[#F8F7F4] dark:bg-[#121212] border border-hairline p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between pb-5 border-b border-hairline">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#8E6E53]"></span>
+          <h3 class="font-semibold text-lg">Atelier Kova — Studio Inventory &amp; Orders</h3>
+        </div>
+        <button onclick="closeStudioModal()" class="px-3.5 py-1.5 rounded-full border border-hairline text-xs font-mono">Close</button>
+      </div>
+
+      <!-- Passcode Gate -->
+      <div id="studio-pin-view" class="py-12 max-w-md mx-auto text-center space-y-5">
+        <div class="font-mono text-xs uppercase tracking-widest text-[#8E6E53]">Curator Access</div>
+        <h4 class="text-2xl font-semibold">Enter Studio Passcode</h4>
+        <div class="p-3 rounded-xl border border-hairline bg-surface font-mono text-xs">
+          Demo Passcode: <strong class="text-[#8E6E53]">1234</strong>
+        </div>
+        <form id="studio-pin-form" class="flex gap-2">
+          <input id="studio-pin-input" type="password" maxlength="8" placeholder="1234" required
+            class="flex-1 px-4 py-3 rounded-xl border border-hairline bg-surface text-center font-mono tracking-widest focus:outline-none focus:border-[#8E6E53]" />
+          <button type="submit" class="px-6 py-3 rounded-xl bg-[#8E6E53] text-white text-sm font-medium">Unlock</button>
+        </form>
+      </div>
+
+      <!-- Authenticated Studio Console -->
+      <div id="studio-dashboard-view" class="hidden pt-6 space-y-6">
+        <div class="flex flex-wrap gap-2 border-b border-hairline pb-4">
+          <button onclick="switchStudioTab('orders')" id="st-tab-orders" class="px-4 py-2 rounded-full text-xs font-mono bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212]">
+            Client Orders (<span id="st-orders-count">0</span>)
+          </button>
+          <button onclick="switchStudioTab('inventory')" id="st-tab-inventory" class="px-4 py-2 rounded-full text-xs font-mono border border-hairline">
+            Catalog &amp; Stock (<span id="st-inv-count">0</span>)
+          </button>
+        </div>
+
+        <!-- TAB 1: LIVE CLIENT ORDERS -->
+        <div id="st-panel-orders" class="space-y-3">
+          <div id="studio-orders-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 2: ADD / EDIT CATALOG INVENTORY -->
+        <div id="st-panel-inventory" class="hidden space-y-6">
+          <form id="add-product-form" class="p-5 rounded-xl border border-hairline bg-surface space-y-4">
+            <div class="font-mono text-xs uppercase tracking-wider text-[#8E6E53]">+ Add Numbered Edition to Catalog</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="np-title" type="text" placeholder="Object Name *" required
+                class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+              <select id="np-category" class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm">
+                <option value="Lighting">Lighting</option>
+                <option value="Ceramics">Ceramics</option>
+                <option value="Furniture">Furniture</option>
+                <option value="Objects">Objects</option>
+              </select>
+              <input id="np-price" type="number" min="10" placeholder="Price USD (e.g. 420) *" required
+                class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="np-edition" type="text" placeholder="Edition (e.g. Edition of 40) *" required
+                class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+              <input id="np-dimensions" type="text" placeholder="Dimensions (e.g. H 32 × W 18 cm) *" required
+                class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+              <input id="np-stock" type="number" min="0" value="6" placeholder="Stock Qty *" required
+                class="px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+            </div>
+            <input id="np-material" type="text" placeholder="Material & Provenance (e.g. Sand-cast bronze, Milan foundry) *" required
+              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm" />
+            <textarea id="np-desc" rows="2" placeholder="Architectural description & tactile notes..." required
+              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-sm"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-[#8E6E53] text-white text-xs font-mono uppercase">
+              Publish Object to Storefront
+            </button>
+          </form>
+
+          <div id="studio-inventory-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION & FIREBASE FIRESTORE LOGIC                                -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // -----------------------------------------------------------------------
+    // 1. CURATED ARCHITECTURAL CATALOG SEED DATA
+    // -----------------------------------------------------------------------
+    const SEED_PRODUCTS = [
+      {
+        id: "kova-1",
+        title: "Solis Cast Bronze Lamp",
+        category: "Lighting",
+        price: 680,
+        edition: "Edition of 50",
+        dimensions: "H 42 × Ø 26 cm",
+        material: "Unlacquered Sand-Cast Bronze & Roman Travertine",
+        provenance: "Cast in Lombardy, Italy",
+        stock: 6,
+        shape: "lamp",
+        hoverNote: "2700K warm-dim integrated LED with solid brass rotary dimmer.",
+        description: "A cantilevered architectural table lamp balanced by a hand-honed travertine plinth. Cast in solid unlacquered bronze that deepens in tone over years of touch."
+      },
+      {
+        id: "kova-2",
+        title: "Kuro Shigaraki Vessel",
+        category: "Ceramics",
+        price: 290,
+        edition: "Edition of 35",
+        dimensions: "H 28 × Ø 19 cm",
+        material: "Iron-Rich Shigaraki Stoneware, Wood-Fired",
+        provenance: "Fired in Shiga Prefecture, Japan",
+        stock: 9,
+        shape: "vessel",
+        hoverNote: "Natural pine-ash vitrification; watertight interior glaze.",
+        description: "Thrown by hand and wood-fired for three days, yielding raw mineral speckling and an asymmetric silhouette suited for single architectural branches."
+      },
+      {
+        id: "kova-3",
+        title: "Monolith Travertine Plinth",
+        category: "Furniture",
+        price: 1150,
+        edition: "Edition of 25",
+        dimensions: "H 46 × W 36 × D 36 cm",
+        material: "Vein-Cut Roman Travertine, Beeswax Finish",
+        provenance: "Quarried in Tivoli, Italy",
+        stock: 4,
+        shape: "plinth",
+        hoverNote: "Weight: 38 kg. Includes felt architectural floor glides.",
+        description: "A monolithic side table or sculptural pedestal cut against the sedimentary vein to reveal linear geological strata across all four faces."
+      },
+      {
+        id: "kova-4",
+        title: "Vesper Brass Incense Burner",
+        category: "Objects",
+        price: 165,
+        edition: "Edition of 100",
+        dimensions: "L 24 × W 5.5 × H 2.4 cm",
+        material: "CNC-Milled Solid C360 Brass",
+        provenance: "Machined in Zurich, Switzerland",
+        stock: 14,
+        shape: "tray",
+        hoverNote: "Precision 2.2mm aperture accommodates Japanese & Tibetan sticks.",
+        description: "Milled from a single billet of heavy architectural brass with a bead-blasted matte finish that catches ash cleanly along its recessed channel."
+      },
+      {
+        id: "kova-5",
+        title: "Onda Alabaster Sconce",
+        category: "Lighting",
+        price: 540,
+        edition: "Edition of 40",
+        dimensions: "H 34 × W 18 × D 9 cm",
+        material: "Translucent Spanish Alabaster & Blackened Steel",
+        provenance: "Carved in Aragon, Spain",
+        stock: 5,
+        shape: "sconce",
+        hoverNote: "Hardwired or plug-in cloth cord; diffuses soft amber glow.",
+        description: "Hand-turned from a solid block of veined Spanish alabaster, transforming harsh LED illumination into a calm, cloud-like ambient wash."
+      },
+      {
+        id: "kova-6",
+        title: "Aurelia Brutalist Bowl",
+        category: "Ceramics",
+        price: 220,
+        edition: "Edition of 60",
+        dimensions: "H 11 × Ø 31 cm",
+        material: "Raw Chamotte Grogged Clay",
+        provenance: "Hand-built in Porto, Portugal",
+        stock: 8,
+        shape: "bowl",
+        hoverNote: "Coarse volcanic sand exterior; satin mineral interior.",
+        description: "Sculpted using traditional coil-building techniques with high-grog stoneware, celebrating tactile imperfection and architectural shadow lines."
+      },
+      {
+        id: "kova-7",
+        title: "Cantilever Oak Stool",
+        category: "Furniture",
+        price: 790,
+        edition: "Edition of 30",
+        dimensions: "H 45 × W 44 × D 32 cm",
+        material: "Smoked European White Oak, Mortise Joinery",
+        provenance: "Crafted in Aarhus, Denmark",
+        stock: 3,
+        shape: "stool",
+        hoverNote: "Zero metal fasteners; hand-rubbed linseed oil finish.",
+        description: "Inspired by mid-century Swiss timber bridges, featuring exposed wedged tenon joinery and a subtly dished seat carved for ergonomic poise."
+      },
+      {
+        id: "kova-8",
+        title: "Chronos Steel Paperweight",
+        category: "Objects",
+        price: 140,
+        edition: "Edition of 120",
+        dimensions: "Ø 8.5 × H 4.2 cm",
+        material: "Brushed 316L Marine Stainless Steel",
+        provenance: "Turned in Basel, Switzerland",
+        stock: 18,
+        shape: "sphere",
+        hoverNote: "Mass: 1.1 kg. Micro-chamfered edges.",
+        description: "A precision-turned desk companion engineered with a low center of gravity and concentric lathe markings that refract daylight."
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // -----------------------------------------------------------------------
+    let state = {
+      products: [...SEED_PRODUCTS],
+      bag: [],
+      orders: [],
+      category: "All",
+      sort: "featured",
+      search: "",
+      dbReady: false,
+      db: null,
+      appId: "default-app-id"
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. FIREBASE INITIALIZATION & REALTIME LISTENERS
+    // -----------------------------------------------------------------------
+    async function initBackend() {
+      const pill = document.getElementById("db-connection-pill");
+      try {
+        if (typeof __firebase_config === "undefined") {
+          throw new Error("Preview sandbox mode");
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        state.appId = typeof __app_id !== "undefined" ? __app_id : "atelier-kova-store";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (!auth.currentUser) return;
+        state.dbReady = true;
+        if (pill) pill.textContent = "LIVE ATELIER INVENTORY SYNCED";
+
+        // Listen to Custom Cloud Products
+        const prodCol = collection(db, "artifacts", state.appId, "public", "data", "kova_products");
+        onSnapshot(
+          prodCol,
+          (snap) => {
+            const cloudItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            cloudItems.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            state.products = [...cloudItems, ...SEED_PRODUCTS];
+            renderCatalog();
+            renderStudioInventory();
+          },
+          (err) => console.error("Products snapshot error:", err)
+        );
+
+        // Listen to Live Orders
+        const orderCol = collection(db, "artifacts", state.appId, "public", "data", "kova_orders");
+        onSnapshot(
+          orderCol,
+          (snap) => {
+            const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            state.orders = items;
+            renderStudioOrders();
+          },
+          (err) => console.error("Orders snapshot error:", err)
+        );
+      } catch (err) {
+        console.warn("Running with local session fallback:", err.message);
+        if (pill) pill.textContent = "ATELIER LEDGER READY";
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. SVG ARTIFACT GENERATOR FOR EDITORIAL PRODUCT CARDS
+    // -----------------------------------------------------------------------
+    function getObjectSVG(shape) {
+      const stroke = "#8E6E53";
+      switch (shape) {
+        case "lamp":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <ellipse cx="60" cy="40" rx="38" ry="12" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.15"/>
+            <rect x="57" y="40" width="6" height="56" fill="${stroke}" fill-opacity="0.75"/>
+            <ellipse cx="60" cy="98" rx="22" ry="5" fill="${stroke}"/>
+          </svg>`;
+        case "vessel":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <path d="M46 24 H74 L68 38 C84 52, 84 82, 70 98 H50 C36 82, 36 52, 52 38 Z" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.14"/>
+          </svg>`;
+        case "plinth":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <rect x="36" y="24" width="48" height="74" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.14"/>
+            <line x1="36" y1="44" x2="84" y2="44" stroke="${stroke}" stroke-width="1" stroke-dasharray="3 3"/>
+            <line x1="36" y1="74" x2="84" y2="74" stroke="${stroke}" stroke-width="1" stroke-dasharray="3 3"/>
+          </svg>`;
+        case "tray":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <rect x="18" y="54" width="84" height="12" rx="2" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.18"/>
+            <line x1="30" y1="54" x2="86" y2="34" stroke="${stroke}" stroke-width="1.25"/>
+          </svg>`;
+        case "sconce":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="30" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.14"/>
+            <circle cx="60" cy="60" r="14" stroke="${stroke}" stroke-width="1" fill="${stroke}" fill-opacity="0.22"/>
+          </svg>`;
+        case "bowl":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <path d="M24 50 H96 C92 78, 76 88, 60 88 C44 88, 28 78, 24 50 Z" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.16"/>
+          </svg>`;
+        case "stool":
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <rect x="28" y="34" width="64" height="10" rx="2" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.2"/>
+            <line x1="38" y1="44" x2="32" y2="94" stroke="${stroke}" stroke-width="2.5"/>
+            <line x1="82" y1="44" x2="88" y2="94" stroke="${stroke}" stroke-width="2.5"/>
+            <line x1="35" y1="68" x2="85" y2="68" stroke="${stroke}" stroke-width="1.5"/>
+          </svg>`;
+        default:
+          return `<svg class="w-32 h-32" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="26" stroke="${stroke}" stroke-width="1.75" fill="${stroke}" fill-opacity="0.16"/>
+            <ellipse cx="60" cy="60" rx="26" ry="9" stroke="${stroke}" stroke-width="1"/>
+          </svg>`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. RENDER CURATED CATALOG
+    // -----------------------------------------------------------------------
+    function renderCatalog() {
+      const grid = document.getElementById("products-grid");
+      let list = [...state.products];
+
+      // Filter by category
+      if (state.category !== "All") {
+        list = list.filter((p) => p.category === state.category);
+      }
+
+      // Filter by search
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.title.toLowerCase().includes(q) ||
+            p.material.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q)
+        );
+      }
+
+      // Sort
+      if (state.sort === "price-asc") {
+        list.sort((a, b) => a.price - b.price);
+      } else if (state.sort === "price-desc") {
+        list.sort((a, b) => b.price - a.price);
+      }
+
+      document.getElementById("visible-product-count").textContent = list.length;
+      const totalStock = state.products.reduce((acc, p) => acc + (Number(p.stock) || 0), 0);
+      document.getElementById("live-stock-ticker").textContent =
+        `EDITION 04/2026 — ${totalStock} NUMBERED PIECES AVAILABLE ACROSS ${state.products.length} OBJECTS`;
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-12 rounded-2xl border border-hairline bg-surface text-center space-y-2">
+            <div class="font-semibold">No objects match your filter criteria.</div>
+            <button onclick="resetFilters()" class="font-mono text-xs text-[#8E6E53] underline">Reset Catalog Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const outOfStock = Number(p.stock) <= 0;
+        return `
+          <article class="group rounded-2xl border border-hairline bg-surface p-5 flex flex-col justify-between hover:border-[#8E6E53] transition-all duration-300">
+            <div>
+              <!-- Top Edition & Stock Meta -->
+              <div class="flex items-center justify-between font-mono text-[10px] opacity-65 pb-3 border-b border-hairline">
+                <span>${escapeHtml(p.edition)}</span>
+                <span class="${outOfStock ? 'text-red-500' : ''}">${outOfStock ? 'SOLD OUT' : `${p.stock} IN STOCK`}</span>
+              </div>
+
+              <!-- Visual Stage with Hover Secondary Specification Overlay -->
+              <div onclick="openQuickView('${p.id}')" class="cursor-pointer relative my-4 h-52 rounded-xl border border-hairline bg-[#F8F7F4] dark:bg-[#121212] overflow-hidden flex items-center justify-center interactive">
+                <div class="transition-all duration-500 group-hover:scale-95 group-hover:opacity-20">
+                  ${getObjectSVG(p.shape)}
+                </div>
+
+                <!-- Hover Secondary View -->
+                <div class="absolute inset-0 p-4 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#F8F7F4]/90 dark:bg-[#121212]/90 backdrop-blur-xs">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-[#8E6E53]">Architectural Notes</div>
+                  <p class="text-xs leading-relaxed opacity-90">${escapeHtml(p.hoverNote || p.description)}</p>
+                  <div class="font-mono text-[10px] opacity-70 border-t border-hairline pt-2">
+                    DIM: ${escapeHtml(p.dimensions)}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Title & Material -->
+              <div class="space-y-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <h3 onclick="openQuickView('${p.id}')" class="cursor-pointer font-semibold text-lg leading-snug group-hover:text-[#8E6E53] transition-colors">
+                    ${escapeHtml(p.title)}
+                  </h3>
+                  <span class="font-mono text-sm font-semibold">$${p.price}</span>
+                </div>
+                <p class="font-mono text-[11px] opacity-65 line-clamp-1">${escapeHtml(p.material)}</p>
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="pt-4 mt-4 border-t border-hairline flex items-center gap-2">
+              <button onclick="openQuickView('${p.id}')" class="flex-1 py-2.5 rounded-full border border-hairline font-mono text-[11px] uppercase hover:border-[#8E6E53] transition-colors interactive">
+                Specs
+              </button>
+              <button onclick="addToBag('${p.id}')" ${outOfStock ? 'disabled' : ''}
+                class="flex-1 py-2.5 rounded-full bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212] hover:bg-[#8E6E53] dark:hover:bg-[#8E6E53] dark:hover:text-white disabled:opacity-40 font-mono text-[11px] uppercase transition-colors interactive">
+                ${outOfStock ? 'Sold Out' : '+ Acquire'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. QUICK-VIEW MODAL
+    // -----------------------------------------------------------------------
+    window.openQuickView = function(id) {
+      const p = state.products.find((item) => item.id === id);
+      if (!p) return;
+
+      document.getElementById("qv-edition").textContent = `${p.category.toUpperCase()} // ${p.edition.toUpperCase()}`;
+      document.getElementById("qv-body").innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-5 h-64 rounded-2xl border border-hairline bg-surface flex items-center justify-center p-6">
+            ${getObjectSVG(p.shape)}
+          </div>
+          <div class="md:col-span-7 space-y-5">
+            <div class="flex items-baseline justify-between gap-4">
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">${escapeHtml(p.title)}</h2>
+              <span class="font-mono text-xl font-semibold text-[#8E6E53]">$${p.price}</span>
+            </div>
+            <p class="text-sm leading-relaxed opacity-85">${escapeHtml(p.description)}</p>
+
+            <div class="border-t border-b border-hairline py-4 space-y-2.5 font-mono text-xs">
+              <div class="flex justify-between gap-4">
+                <span class="opacity-60">MATERIAL:</span>
+                <span class="text-right">${escapeHtml(p.material)}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="opacity-60">DIMENSIONS:</span>
+                <span>${escapeHtml(p.dimensions)}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="opacity-60">PROVENANCE:</span>
+                <span>${escapeHtml(p.provenance || "European & Japanese Partner Foundries")}</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="opacity-60">AVAILABILITY:</span>
+                <span>${p.stock} numbered pieces ready to crate</span>
+              </div>
+            </div>
+
+            <button onclick="addToBag('${p.id}'); closeQuickView(); openBagDrawer();" ${Number(p.stock) <= 0 ? 'disabled' : ''}
+              class="w-full py-3.5 rounded-full bg-[#8E6E53] text-white text-sm font-medium hover:bg-[#785b43] disabled:opacity-40 transition-colors">
+              ${Number(p.stock) <= 0 ? 'Edition Sold Out' : `Add to Acquisition Bag — $${p.price}`}
+            </button>
+          </div>
+        </div>
+      `;
+      document.getElementById("quick-view-modal").classList.remove("hidden");
+    };
+
+    window.closeQuickView = function() {
+      document.getElementById("quick-view-modal").classList.add("hidden");
+    };
+
+    // -----------------------------------------------------------------------
+    // 7. SHOPPING BAG & CHECKOUT FLOW (SAVES TO FIRESTORE)
+    // -----------------------------------------------------------------------
+    window.addToBag = function(id) {
+      const prod = state.products.find((p) => p.id === id);
+      if (!prod || Number(prod.stock) <= 0) return;
+
+      const existing = state.bag.find((item) => item.id === id);
+      if (existing) {
+        if (existing.qty < prod.stock) {
+          existing.qty += 1;
+        } else {
+          showToast("Maximum available edition stock reached.");
+          return;
+        }
+      } else {
+        state.bag.push({
+          id: prod.id,
+          title: prod.title,
+          price: prod.price,
+          edition: prod.edition,
+          shape: prod.shape,
+          qty: 1
+        });
+      }
+      renderBag();
+      showToast(`Added ${prod.title} to bag.`);
+    };
+
+    window.updateBagQty = function(id, delta) {
+      const item = state.bag.find((i) => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.bag = state.bag.filter((i) => i.id !== id);
+      }
+      renderBag();
+    };
+
+    function renderBag() {
+      const totalCount = state.bag.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById("bag-count-badge").textContent = totalCount;
+
+      const itemsSubtotal = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const freeShippingThreshold = 450;
+      const shippingCost = itemsSubtotal === 0 ? 0 : itemsSubtotal >= freeShippingThreshold ? 0 : 45;
+      const grandTotal = itemsSubtotal + shippingCost;
+
+      // Update Complimentary Shipping Progress Bar
+      const pct = Math.min(100, Math.round((itemsSubtotal / freeShippingThreshold) * 100));
+      document.getElementById("shipping-progress-bar").style.width = `${pct}%`;
+      document.getElementById("shipping-progress-pct").textContent = `${pct}%`;
+      document.getElementById("shipping-progress-text").textContent =
+        itemsSubtotal >= freeShippingThreshold
+          ? "Complimentary white-glove crating unlocked"
+          : `Add $${freeShippingThreshold - itemsSubtotal} more for complimentary shipping`;
+
+      document.getElementById("bag-shipping-cost").textContent = shippingCost === 0 ? "COMPLIMENTARY" : `$${shippingCost}`;
+      document.getElementById("bag-subtotal").textContent = `$${grandTotal}`;
+
+      const container = document.getElementById("bag-items-view");
+      const proceedBtn = document.getElementById("proceed-checkout-btn");
+
+      if (!state.bag.length) {
+        container.innerHTML = `
+          <div class="py-16 text-center space-y-3">
+            <div class="font-serif italic text-2xl opacity-75">Your acquisition bag is empty.</div>
+            <p class="text-xs font-mono opacity-60">Select numbered editions from the catalog to begin.</p>
+          </div>
+        `;
+        proceedBtn.disabled = true;
+        proceedBtn.classList.add("opacity-40", "cursor-not-allowed");
+        return;
+      }
+
+      proceedBtn.disabled = false;
+      proceedBtn.classList.remove("opacity-40", "cursor-not-allowed");
+
+      container.innerHTML = state.bag.map((item) => `
+        <div class="p-4 rounded-xl border border-hairline bg-surface flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] flex items-center justify-center shrink-0">
+              ${getObjectSVG(item.shape)}
+            </div>
+            <div>
+              <h4 class="font-semibold text-sm">${escapeHtml(item.title)}</h4>
+              <div class="font-mono text-[11px] opacity-65">${escapeHtml(item.edition)} &bull; $${item.price}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <button onclick="updateBagQty('${item.id}', -1)" class="w-7 h-7 rounded-full border border-hairline hover:border-[#8E6E53]">−</button>
+            <span class="w-5 text-center">${item.qty}</span>
+            <button onclick="updateBagQty('${item.id}', 1)" class="w-7 h-7 rounded-full border border-hairline hover:border-[#8E6E53]">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.openBagDrawer = function() {
+      showBagView();
+      document.getElementById("bag-drawer").classList.remove("hidden");
+    };
+
+    window.closeBagDrawer = function() {
+      document.getElementById("bag-drawer").classList.add("hidden");
+    };
+
+    window.showBagView = function() {
+      document.getElementById("bag-items-view").classList.remove("hidden");
+      document.getElementById("checkout-form").classList.add("hidden");
+      document.getElementById("order-receipt-view").classList.add("hidden");
+      document.getElementById("bag-footer").classList.remove("hidden");
+      document.getElementById("bag-drawer-title").textContent = "Acquisition Bag";
+    };
+
+    window.showCheckoutView = function() {
+      if (!state.bag.length) return;
+      document.getElementById("bag-items-view").classList.add("hidden");
+      document.getElementById("checkout-form").classList.remove("hidden");
+      document.getElementById("order-receipt-view").classList.add("hidden");
+      document.getElementById("bag-footer").classList.add("hidden");
+      document.getElementById("bag-drawer-title").textContent = "Checkout & Crating Details";
+    };
+
+    // Submit Checkout Order to Firebase Firestore
+    document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.bag.length) return;
+
+      const btn = document.getElementById("place-order-btn");
+      btn.disabled = true;
+      btn.textContent = "Recording Commission...";
+
+      const itemsSubtotal = state.bag.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shippingCost = itemsSubtotal >= 450 ? 0 : 45;
+      const grandTotal = itemsSubtotal + shippingCost;
+      const orderCode = "KOVA-" + Math.floor(1000 + Math.random() * 9000);
+
+      const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || "Card / Apple Pay";
+
+      const orderRecord = {
+        orderCode,
+        customerName: document.getElementById("chk-name").value.trim(),
+        customerEmail: document.getElementById("chk-email").value.trim(),
+        shippingAddress: `${document.getElementById("chk-address").value.trim()}, ${document.getElementById("chk-city").value.trim()}, ${document.getElementById("chk-country").value.trim()}`,
+        paymentMethod,
+        items: state.bag.map((i) => ({ id: i.id, title: i.title, qty: i.qty, price: i.price })),
+        total: grandTotal,
+        status: "Processing",
+        createdAtStr: new Date().toLocaleString(),
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (state.dbReady && state.db) {
+          const orderCol = collection(state.db, "artifacts", state.appId, "public", "data", "kova_orders");
+          await addDoc(orderCol, {
+            ...orderRecord,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          state.orders.unshift({ id: orderCode, ...orderRecord });
+          renderStudioOrders();
+        }
+
+        // Decrement local/cloud stock for ordered items
+        for (const orderedItem of state.bag) {
+          const prod = state.products.find((p) => p.id === orderedItem.id);
+          if (prod) {
+            const newStock = Math.max(0, Number(prod.stock) - orderedItem.qty);
+            prod.stock = newStock;
+            if (state.dbReady && state.db && !String(prod.id).startsWith("kova-")) {
+              await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "kova_products", prod.id), {
+                stock: newStock
+              });
+            }
+          }
+        }
+
+        state.bag = [];
+        renderBag();
+        renderCatalog();
+        renderStudioInventory();
+
+        document.getElementById("receipt-order-id").textContent = `#${orderCode}`;
+        document.getElementById("receipt-order-total").textContent = `$${grandTotal}`;
+        document.getElementById("checkout-form").classList.add("hidden");
+        document.getElementById("order-receipt-view").classList.remove("hidden");
+        document.getElementById("bag-drawer-title").textContent = "Order Receipt";
+        e.target.reset();
+        showToast(`Order #${orderCode} logged in Atelier ledger.`);
+      } catch (err) {
+        console.error("Checkout error:", err);
+        showToast("Error recording order. Please retry.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm Acquisition & Dispatch Order →";
+      }
+    });
+
+    window.resetAfterOrder = function() {
+      closeBagDrawer();
+      showBagView();
+    };
+
+    // -----------------------------------------------------------------------
+    // 8. ORDER LOOKUP MODAL
+    // -----------------------------------------------------------------------
+    window.openTrackOrderModal = function() {
+      document.getElementById("track-order-modal").classList.remove("hidden");
+    };
+
+    window.closeTrackOrderModal = function() {
+      document.getElementById("track-order-modal").classList.add("hidden");
+    };
+
+    document.getElementById("track-order-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("track-query-input").value.trim().toLowerCase().replace(/^#/, "");
+      const resultsEl = document.getElementById("track-order-results");
+
+      const matches = state.orders.filter(
+        (o) =>
+          o.orderCode.toLowerCase().includes(q) ||
+          o.customerEmail.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        resultsEl.innerHTML = `<div class="p-4 rounded-xl border border-hairline text-xs font-mono opacity-70">No order found matching "${escapeHtml(q)}".</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.map((o) => `
+        <div class="p-4 rounded-xl border border-hairline bg-surface space-y-2 text-xs font-mono">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#8E6E53]">#${escapeHtml(o.orderCode)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#8E6E53]/15 text-[#8E6E53]">${escapeHtml(o.status)}</span>
+          </div>
+          <div>Client: ${escapeHtml(o.customerName)} (${escapeHtml(o.customerEmail)})</div>
+          <div>Items: ${o.items.map((i) => `${i.qty}× ${escapeHtml(i.title)}`).join(", ")}</div>
+          <div class="opacity-65">Total: $${o.total} &bull; ${escapeHtml(o.createdAtStr || "")}</div>
+        </div>
+      `).join("");
+    });
+
+    // -----------------------------------------------------------------------
+    // 9. STUDIO INVENTORY & ORDER MANAGER (PASSCODE: 1234)
+    // -----------------------------------------------------------------------
+    window.openStudioModal = function() {
+      document.getElementById("studio-modal").classList.remove("hidden");
+    };
+
+    window.closeStudioModal = function() {
+      document.getElementById("studio-modal").classList.add("hidden");
+    };
+
+    document.getElementById("studio-pin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("studio-pin-input").value.trim() === "1234") {
+        document.getElementById("studio-pin-view").classList.add("hidden");
+        document.getElementById("studio-dashboard-view").classList.remove("hidden");
+        renderStudioOrders();
+        renderStudioInventory();
+        showToast("Atelier studio manager unlocked.");
+      } else {
+        showToast("Invalid passcode. Use 1234.");
+      }
+    });
+
+    window.switchStudioTab = function(tab) {
+      document.getElementById("st-panel-orders").classList.toggle("hidden", tab !== "orders");
+      document.getElementById("st-panel-inventory").classList.toggle("hidden", tab !== "inventory");
+
+      document.getElementById("st-tab-orders").className =
+        tab === "orders"
+          ? "px-4 py-2 rounded-full text-xs font-mono bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212]"
+          : "px-4 py-2 rounded-full text-xs font-mono border border-hairline";
+
+      document.getElementById("st-tab-inventory").className =
+        tab === "inventory"
+          ? "px-4 py-2 rounded-full text-xs font-mono bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212]"
+          : "px-4 py-2 rounded-full text-xs font-mono border border-hairline";
+    };
+
+    function renderStudioOrders() {
+      const container = document.getElementById("studio-orders-list");
+      const countEl = document.getElementById("st-orders-count");
+      if (countEl) countEl.textContent = state.orders.length;
+
+      if (!state.orders.length) {
+        container.innerHTML = `<div class="p-8 rounded-xl border border-hairline text-center text-xs font-mono opacity-65">No client orders recorded yet. Place a test acquisition through the bag checkout to manage it here.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.orders.map((o) => `
+        <div class="p-4 rounded-xl border border-hairline bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs font-mono">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm text-[#8E6E53]">#${escapeHtml(o.orderCode)}</span>
+              <span>${escapeHtml(o.customerName)}</span>
+              <span class="opacity-60">&lt;${escapeHtml(o.customerEmail)}&gt;</span>
+            </div>
+            <div>${o.items.map((i) => `${i.qty}× ${escapeHtml(i.title)}`).join(" • ")} — <strong>$${o.total}</strong></div>
+            <div class="opacity-65">Ship to: ${escapeHtml(o.shippingAddress)}</div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-3 py-1.5 rounded-lg border border-hairline bg-[#F8F7F4] dark:bg-[#121212] text-xs font-mono">
+              <option value="Processing" ${o.status === "Processing" ? "selected" : ""}>Processing</option>
+              <option value="Dispatched" ${o.status === "Dispatched" ? "selected" : ""}>Dispatched</option>
+              <option value="Delivered" ${o.status === "Delivered" ? "selected" : ""}>Delivered</option>
+            </select>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.updateOrderStatus = async function(id, status) {
+      try {
+        if (state.dbReady && state.db) {
+          await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "kova_orders", id), { status });
+        } else {
+          const order = state.orders.find((o) => o.id === id);
+          if (order) order.status = status;
+        }
+        showToast(`Order status updated to ${status}.`);
+      } catch (err) {
+        console.error("Status update error:", err);
+      }
+    };
+
+    function renderStudioInventory() {
+      const container = document.getElementById("studio-inventory-list");
+      const countEl = document.getElementById("st-inv-count");
+      if (countEl) countEl.textContent = state.products.length;
+
+      container.innerHTML = state.products.map((p) => {
+        const isSeed = String(p.id).startsWith("kova-");
+        return `
+          <div class="p-3.5 rounded-xl border border-hairline flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+            <div>
+              <span class="font-semibold text-sm font-sans">${escapeHtml(p.title)}</span>
+              <span class="opacity-65 ml-2">${escapeHtml(p.category)} &bull; $${p.price}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="opacity-65">Stock:</span>
+              <button onclick="adjustProductStock('${p.id}', -1)" class="w-6 h-6 rounded border border-hairline">−</button>
+              <span class="w-6 text-center font-bold">${p.stock}</span>
+              <button onclick="adjustProductStock('${p.id}', 1)" class="w-6 h-6 rounded border border-hairline">+</button>
+              ${!isSeed ? `<button onclick="deleteProduct('${p.id}')" class="ml-2 px-2.5 py-1 rounded border border-hairline text-red-500">Remove</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.adjustProductStock = async function(id, delta) {
+      const prod = state.products.find((p) => p.id === id);
+      if (!prod) return;
+      const nextStock = Math.max(0, Number(prod.stock) + delta);
+      prod.stock = nextStock;
+      renderCatalog();
+      renderStudioInventory();
+
+      if (state.dbReady && state.db && !String(id).startsWith("kova-")) {
+        await updateDoc(doc(state.db, "artifacts", state.appId, "public", "data", "kova_products", id), {
+          stock: nextStock
+        });
+      }
+    };
+
+    window.deleteProduct = async function(id) {
+      if (state.dbReady && state.db) {
+        await deleteDoc(doc(state.db, "artifacts", state.appId, "public", "data", "kova_products", id));
+      } else {
+        state.products = state.products.filter((p) => p.id !== id);
+        renderCatalog();
+        renderStudioInventory();
+      }
+      showToast("Edition removed from storefront.");
+    };
+
+    document.getElementById("add-product-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newObj = {
+        title: document.getElementById("np-title").value.trim(),
+        category: document.getElementById("np-category").value,
+        price: Number(document.getElementById("np-price").value),
+        edition: document.getElementById("np-edition").value.trim(),
+        dimensions: document.getElementById("np-dimensions").value.trim(),
+        stock: Number(document.getElementById("np-stock").value),
+        material: document.getElementById("np-material").value.trim(),
+        description: document.getElementById("np-desc").value.trim(),
+        hoverNote: document.getElementById("np-desc").value.trim(),
+        provenance: "Atelier Kova Limited Commission",
+        shape: "vessel",
+        createdAtMs: Date.now()
+      };
+
+      try {
+        if (state.dbReady && state.db) {
+          const prodCol = collection(state.db, "artifacts", state.appId, "public", "data", "kova_products");
+          await addDoc(prodCol, newObj);
+        } else {
+          state.products.unshift({ id: "custom-" + Date.now(), ...newObj });
+          renderCatalog();
+          renderStudioInventory();
+        }
+        e.target.reset();
+        showToast("New numbered object published to catalog.");
+      } catch (err) {
+        console.error("Add product error:", err);
+      }
+    });
+
+    // -----------------------------------------------------------------------
+    // 10. FILTER, SEARCH, SORT & UI HELPERS
+    // -----------------------------------------------------------------------
+    window.setCategoryFilter = function(cat) {
+      state.category = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        if (btn.dataset.cat === cat) {
+          btn.classList.add("bg-[#121212]", "text-[#F8F7F4]", "dark:bg-[#F4F2ED]", "dark:text-[#121212]");
+        } else {
+          btn.classList.remove("bg-[#121212]", "text-[#F8F7F4]", "dark:bg-[#F4F2ED]", "dark:text-[#121212]");
+        }
+      });
+      renderCatalog();
+    };
+
+    window.resetFilters = function() {
+      state.search = "";
+      state.sort = "featured";
+      document.getElementById("catalog-search").value = "";
+      document.getElementById("catalog-sort").value = "featured";
+      setCategoryFilter("All");
+    };
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setCategoryFilter(btn.dataset.cat));
+    });
+
+    document.getElementById("catalog-search").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("catalog-sort").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+    });
+
+    function showToast(msg) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "pointer-events-auto px-4 py-3 rounded-xl border border-hairline bg-[#121212] text-[#F8F7F4] dark:bg-[#F4F2ED] dark:text-[#121212] text-xs font-mono shadow-xl transition-opacity duration-300";
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Magnetic Pointer Ring
+    const dot = document.getElementById("cursor-dot");
+    const ring = document.getElementById("cursor-ring");
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = `${mouseX}px`;
+      dot.style.top = `${mouseY}px`;
+      document.body.classList.toggle("cursor-hover", Boolean(e.target.closest("a, button, input, select, textarea, .interactive")));
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      ring.style.left = `${ringX}px`;
+      ring.style.top = `${ringY}px`;
+      requestAnimationFrame(animateCursor);
+    }
+    requestAnimationFrame(animateCursor);
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    // ESC closes modals
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeQuickView();
+        closeBagDrawer();
+        closeTrackOrderModal();
+        closeStudioModal();
+      }
+    });
+
+    // Boot App
+    renderCatalog();
+    renderBag();
+    initBackend();
+  </script>
+</body>
+</html>
